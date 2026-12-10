@@ -1,19 +1,15 @@
-import Image from "next/image";
 import Link from "next/link";
-
-export const label = "font-mono text-[11px] uppercase leading-[1.35] tracking-[0.08em] text-muted";
+import { container, quiet } from "./ui";
 
 export function SiteNav() {
   return (
-    <header className="flex items-center justify-between">
-      <Link href="/" aria-label="Home">
-        <Image src="/branding/logo.png" alt="" width={571} height={659} className="h-6 w-auto" />
-      </Link>
-      <nav className={`flex gap-6 ${label}`}>
-        <Link href="/blog" className="text-ink hover:text-muted">
+    <header className={`${container} flex items-start justify-between pt-12 md:pt-16`}>
+      <Link href="/">Oğuzhan Özenç</Link>
+      <nav className="flex gap-5">
+        <Link href="/blog" className={quiet}>
           Blog
         </Link>
-        <Link href="/about" className="text-ink hover:text-muted">
+        <Link href="/about" className={quiet}>
           About
         </Link>
       </nav>

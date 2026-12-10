@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Body } from "@/components/Body";
-import { SiteNav, label } from "@/components/SiteNav";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteNav } from "@/components/SiteNav";
+import { container, label, section } from "@/components/ui";
 import { sanityFetch } from "@/sanity/lib/client";
+import { urlFor } from "@/sanity/lib/image";
 import { ABOUT_QUERY, SETTINGS_QUERY, type About, type Settings } from "@/sanity/lib/queries";
 
 export const revalidate = 60;
@@ -17,40 +21,39 @@ export default async function AboutPage() {
     sanityFetch<Settings | null>(SETTINGS_QUERY, {}, null),
   ]);
 
-  const email = settings?.email ?? "hello@oguzhanozenc.com";
-
   return (
-    <main className="mx-auto flex min-h-svh max-w-3xl flex-col gap-14 px-5 py-5 sm:px-10 sm:py-8">
+    <div className="flex min-h-svh flex-col">
       <SiteNav />
-
-      <article className="flex flex-col gap-10">
-        <h1 className="text-[clamp(2rem,5vw,3.5rem)] font-medium leading-[1] tracking-[-0.03em]">
-          {about?.title ?? "About"}
-        </h1>
-        <Body value={about?.body} />
-      </article>
-
-      <footer className={`mt-auto flex flex-wrap gap-6 border-t border-ink/15 pt-5 ${label}`}>
-        <a href={`mailto:${email}`} className="text-ink hover:text-muted">
-          {email}
-        </a>
-        {settings?.links?.map((link) => (
-          <a
-            key={link._key}
-            href={link.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-ink hover:text-muted"
-          >
-            {link.label}
-          </a>
-        ))}
-        {settings?.studioUrl ? (
-          <a href={settings.studioUrl} target="_blank" rel="noopener noreferrer" className="text-ink hover:text-muted">
-            Özen ↗
-          </a>
+      <main className={container}>
+        <article className={section}>
+          {about?.portrait?.asset ? (
+            <Image
+              src={urlFor(about.portrait).width(240).height(240).url()}
+              alt="Oğuzhan Özenç"
+              width={240}
+              height={240}
+              priority
+              className="mb-6 size-[120px] rounded-[6px] object-cover"
+            />
+          ) : null}
+          <h1 className="sr-only">{about?.title ?? "About"}</h1>
+          <Body value={about?.body} />
+        </article>
+        {about?.journey?.length ? (
+          <section className={section}>
+            <h2 className={label}>Journey</h2>
+            <ol className="flex flex-col gap-2">
+              {about.journey.map((j) => (
+                <li key={j._key} className="grid grid-cols-[4.5rem_1fr] gap-4">
+                  <span className="text-muted">{j.year}</span>
+                  <span>{j.text}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
         ) : null}
-      </footer>
-    </main>
+      </main>
+      <SiteFooter settings={settings} />
+    </div>
   );
 }

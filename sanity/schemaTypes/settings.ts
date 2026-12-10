@@ -5,6 +5,12 @@ export const settings = defineType({
   title: "Settings",
   type: "document",
   fields: [
+    defineField({
+      name: "intro",
+      description: "A sentence or two under your name on the home page.",
+      type: "text",
+      rows: 3,
+    }),
     defineField({ name: "email", type: "string", initialValue: "hello@oguzhanozenc.com" }),
     defineField({
       name: "links",

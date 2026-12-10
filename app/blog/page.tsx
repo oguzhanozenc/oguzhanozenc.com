@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SiteNav, label } from "@/components/SiteNav";
-import { KINDS, KIND_LABEL, formatDate, isKind } from "@/components/kinds";
+import { EntryList } from "@/components/EntryList";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteNav } from "@/components/SiteNav";
+import { KINDS, KIND_LABEL, isKind } from "@/components/kinds";
+import { container, label, section } from "@/components/ui";
 import { sanityFetch } from "@/sanity/lib/client";
-import { ENTRIES_QUERY, USED_KINDS_QUERY, type EntryListItem } from "@/sanity/lib/queries";
+import {
+  ENTRIES_QUERY,
+  SETTINGS_QUERY,
+  USED_KINDS_QUERY,
+  type EntryListItem,
+  type Settings,
+} from "@/sanity/lib/queries";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -11,56 +20,48 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
 };
 
+const filter = (active: boolean) =>
+  `transition-colors duration-150 ${active ? "text-ink" : "text-muted hover:text-ink"}`;
+
 export default async function BlogPage({ searchParams }: { searchParams: Promise<{ kind?: string }> }) {
   const { kind: raw } = await searchParams;
   const kind = isKind(raw) ? raw : "";
-  const [entries, used] = await Promise.all([
+  const [entries, used, settings] = await Promise.all([
     sanityFetch<EntryListItem[]>(ENTRIES_QUERY, { kind }, []),
     sanityFetch<(string | null)[]>(USED_KINDS_QUERY, {}, []),
+    sanityFetch<Settings | null>(SETTINGS_QUERY, {}, null),
   ]);
   const filters = KINDS.filter((k) => used.includes(k));
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-3xl flex-col gap-14 px-5 py-5 sm:px-10 sm:py-8">
+    <div className="flex min-h-svh flex-col">
       <SiteNav />
-
-      <section className="flex flex-col gap-6">
-        <h1 className="text-[clamp(2rem,5vw,3.5rem)] font-medium leading-[1] tracking-[-0.03em]">Blog</h1>
-        {filters.length > 0 ? (
-          <nav className={`flex flex-wrap gap-4 ${label}`} aria-label="Filter">
-            <Link href="/blog" className={kind === "" ? "text-ink" : "hover:text-ink"}>
-              All
-            </Link>
-            {filters.map((k) => (
-              <Link key={k} href={`/blog?kind=${k}`} className={kind === k ? "text-ink" : "hover:text-ink"}>
-                {KIND_LABEL[k]}
-              </Link>
-            ))}
-          </nav>
-        ) : null}
-      </section>
-
-      {entries.length === 0 ? (
-        <p className="text-muted">Nothing here yet.</p>
-      ) : (
-        <ul className="flex flex-col">
-          {entries.map((entry) => (
-            <li key={entry._id} className="border-t border-ink/15 py-5">
-              <Link href={`/blog/${entry.slug}`} className="group flex flex-col gap-1.5">
-                <span className={label}>{formatDate(entry.publishedAt)}</span>
-                <span className="text-[20px] font-medium leading-tight group-hover:text-muted">{entry.title}</span>
-                {entry.subject?.title ? (
-                  <span className="text-muted">
-                    {entry.subject.title}
-                    {entry.subject.creator ? `, ${entry.subject.creator}` : ""}
-                  </span>
-                ) : null}
-                {entry.excerpt ? <span className="max-w-prose">{entry.excerpt}</span> : null}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </main>
+      <main className={container}>
+        <section className={section}>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+            <h1 className={label}>Blog</h1>
+            {filters.length > 0 ? (
+              <nav className="mb-3 flex gap-4" aria-label="Filter">
+                <Link href="/blog" aria-current={kind === "" ? "page" : undefined} className={filter(kind === "")}>
+                  All
+                </Link>
+                {filters.map((k) => (
+                  <Link
+                    key={k}
+                    href={`/blog?kind=${k}`}
+                    aria-current={kind === k ? "page" : undefined}
+                    className={filter(kind === k)}
+                  >
+                    {KIND_LABEL[k]}
+                  </Link>
+                ))}
+              </nav>
+            ) : null}
+          </div>
+          {entries.length > 0 ? <EntryList entries={entries} /> : <p className="text-muted">Nothing here yet.</p>}
+        </section>
+      </main>
+      <SiteFooter settings={settings} />
+    </div>
   );
 }

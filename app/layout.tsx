@@ -1,21 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import "@fontsource-variable/bodoni-moda/opsz.css";
-import "@fontsource-variable/bodoni-moda/opsz-italic.css";
 import "./global.css";
 
 const neueMontreal = localFont({
   src: [
     { path: "./fonts/PP Neue Montreal/PPNeueMontreal-Book.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/PP Neue Montreal/PPNeueMontreal-Medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/PP Neue Montreal/PPNeueMontreal-Bold.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/PP Neue Montreal/PPNeueMontreal-Italic.woff2", weight: "400", style: "italic" },
   ],
   variable: "--font-neue-montreal",
-  display: "swap",
-});
-
-const mondwest = localFont({
-  src: "./fonts/Bitmap Font Pack/PPMondwest-Regular.otf",
-  variable: "--font-bit",
   display: "swap",
 });
 
@@ -41,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#eeece7",
+  themeColor: "#fdfdfc",
 };
 
 const structuredData = {
@@ -55,7 +48,7 @@ const structuredData = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${neueMontreal.variable} ${mondwest.variable}`}>
+    <html lang="en" className={neueMontreal.variable}>
       <body>
         <script
           type="application/ld+json"

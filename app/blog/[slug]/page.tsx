@@ -3,11 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Body } from "@/components/Body";
-import { SiteNav, label } from "@/components/SiteNav";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteNav } from "@/components/SiteNav";
 import { KIND_LABEL, formatDate, isKind } from "@/components/kinds";
+import { container, link, quiet, section } from "@/components/ui";
 import { sanityFetch } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
-import { ENTRY_QUERY, ENTRY_SLUGS_QUERY, type Entry } from "@/sanity/lib/queries";
+import { ENTRY_QUERY, ENTRY_SLUGS_QUERY, SETTINGS_QUERY, type Entry, type Settings } from "@/sanity/lib/queries";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -32,63 +34,65 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EntryPage({ params }: Props) {
   const { slug } = await params;
-  const entry = await sanityFetch<Entry | null>(ENTRY_QUERY, { slug }, null);
+  const [entry, settings] = await Promise.all([
+    sanityFetch<Entry | null>(ENTRY_QUERY, { slug }, null),
+    sanityFetch<Settings | null>(SETTINGS_QUERY, {}, null),
+  ]);
   if (!entry) notFound();
 
   const { subject } = entry;
+  const kind = isKind(entry.kind) ? entry.kind : null;
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-3xl flex-col gap-14 px-5 py-5 sm:px-10 sm:py-8">
+    <div className="flex min-h-svh flex-col">
       <SiteNav />
-
-      <article className="flex flex-col gap-10">
-        <header className="flex flex-col gap-4">
-          <span className={label}>
-            {isKind(entry.kind) ? (
-              <>
-                <Link href={`/blog?kind=${entry.kind}`} className="hover:text-ink">
-                  {KIND_LABEL[entry.kind]}
-                </Link>{" "}
-                ·{" "}
-              </>
-            ) : null}
-            <time dateTime={entry.publishedAt}>{formatDate(entry.publishedAt)}</time>
-          </span>
-          <h1 className="text-[clamp(2rem,5vw,3.5rem)] font-medium leading-[1] tracking-[-0.03em]">{entry.title}</h1>
-        </header>
-
-        {isKind(entry.kind) && subject?.title ? (
-          <aside className="flex items-start gap-5 border-y border-ink/15 py-5">
-            {subject.cover?.asset ? (
-              <Image
-                src={urlFor(subject.cover).width(240).url()}
-                alt=""
-                width={240}
-                height={360}
-                className="h-auto w-20 shrink-0"
-              />
-            ) : null}
-            <div className="flex flex-col gap-1">
-              <span className="font-medium">{subject.title}</span>
-              {subject.creator || subject.year ? (
-                <span className="text-muted">{[subject.creator, subject.year].filter(Boolean).join(", ")}</span>
+      <main className={container}>
+        <article className={section}>
+          <header className="mb-8">
+            <h1 className="text-ink text-balance">{entry.title}</h1>
+            <p className="text-muted">
+              <time dateTime={entry.publishedAt}>{formatDate(entry.publishedAt)}</time>
+              {kind ? (
+                <>
+                  {" · "}
+                  <Link href={`/blog?kind=${kind}`} className={quiet}>
+                    {KIND_LABEL[kind]}
+                  </Link>
+                </>
               ) : null}
-              {subject.link ? (
-                <a
-                  href={subject.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${label} mt-1 hover:text-ink`}
-                >
-                  Link ↗
-                </a>
-              ) : null}
-            </div>
-          </aside>
-        ) : null}
+            </p>
+          </header>
 
-        <Body value={entry.body} />
-      </article>
-    </main>
+          {kind && subject?.title ? (
+            <aside className="mb-8 flex items-center gap-4">
+              {subject.cover?.asset ? (
+                <Image
+                  src={urlFor(subject.cover).width(160).height(160).url()}
+                  alt=""
+                  width={160}
+                  height={160}
+                  className="size-14 shrink-0 rounded-[4px] object-cover"
+                />
+              ) : null}
+              <div className="flex min-w-0 flex-col">
+                {subject.link ? (
+                  <a href={subject.link} target="_blank" rel="noopener noreferrer" className={link}>
+                    {subject.title}
+                  </a>
+                ) : (
+                  <span>{subject.title}</span>
+                )}
+                {subject.creator || subject.year ? (
+                  <span className="text-muted">{[subject.creator, subject.year].filter(Boolean).join(", ")}</span>
+                ) : null}
+              </div>
+            </aside>
+          ) : null}
+
+          <Body value={entry.body} />
+        </article>
+      </main>
+      <SiteFooter settings={settings} />
+    </div>
   );
 }

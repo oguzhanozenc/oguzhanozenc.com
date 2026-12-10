@@ -4,6 +4,7 @@ export const ENTRY_KINDS = [
   { title: "Reading", value: "reading" },
   { title: "Listening", value: "listening" },
   { title: "Watching", value: "watching" },
+  { title: "Inspiration", value: "inspiration" },
 ] as const;
 
 export const entry = defineType({
@@ -38,7 +39,7 @@ export const entry = defineType({
       hidden: ({ document }) => !document?.kind || document.kind === "note",
       fields: [
         defineField({ name: "title", type: "string" }),
-        defineField({ name: "creator", title: "Author / artist / director", type: "string" }),
+        defineField({ name: "creator", title: "Author / artist / maker", type: "string" }),
         defineField({ name: "year", type: "number" }),
         defineField({ name: "link", type: "url" }),
         defineField({ name: "cover", type: "image", options: { hotspot: true } }),

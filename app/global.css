@@ -3,19 +3,18 @@
 @theme {
   --font-sans: var(--font-neue-montreal), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --color-paper: #eeece7;
-  --color-ink: #111110;
-  --color-muted: #6e6c66;
-}
-
-/* Character face; swap for the Adobe Fonts family once the kit is in. */
-:root {
-  --font-char: "Bodoni Moda Variable", serif;
+  --color-paper: #fdfdfc;
+  --color-ink: #21201c;
+  --color-muted: #575752;
+  --color-rule: #e9e9e6;
+  --color-hover: #f1f1ee;
 }
 
 html {
   background: var(--color-paper);
   color: var(--color-ink);
+  font-size: 16px;
+  line-height: 24px;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -23,174 +22,4 @@ html {
 ::selection {
   background: var(--color-ink);
   color: var(--color-paper);
-}
-
-.char {
-  font-family: var(--font-char);
-  /* Bodoni's display cut thins its hairlines to nothing at this size; pin the sturdier text cut. */
-  font-optical-sizing: none;
-  font-variation-settings: "opsz" 11;
-  font-weight: 500;
-}
-
-.bit {
-  font-family: var(--font-bit), monospace;
-  font-size: 1.2em;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 0.93;
-}
-
-/* Mondwest sits high against the serif; drop it onto the shared baseline. */
-.bit {
-  position: relative;
-  top: 0.025em;
-}
-
-/* Sans counter-voice, sized to the serif's cap height. */
-.accent {
-  font-family: var(--font-sans);
-  font-size: 0.93em;
-  font-weight: 400;
-  letter-spacing: -0.015em;
-}
-
-/* Intro: the name rises in letter by letter while small, then settles to size; the rest follows. */
-@keyframes focus-in {
-  from {
-    transform: translateY(140%);
-  }
-  to {
-    transform: none;
-  }
-}
-
-@keyframes name-settle {
-  0%,
-  45% {
-    transform: translateY(1.5em) scale(0.6);
-  }
-  100% {
-    transform: none;
-  }
-}
-
-/* Each pixel letter is drawn as a solid block first, then resolves. */
-@keyframes pixel-in {
-  0% {
-    opacity: 0;
-  }
-  1%,
-  55% {
-    opacity: 1;
-    background: var(--color-ink);
-    color: transparent;
-  }
-  56%,
-  100% {
-    opacity: 1;
-    background: transparent;
-    color: inherit;
-  }
-}
-
-.pixel-in {
-  animation: pixel-in 0.16s steps(1, end) both;
-}
-
-/* One pixel sparkle sweeps across Designer; each letter appears as it passes. */
-.spark-in {
-  animation: letter-on 0.01s linear both;
-}
-
-@keyframes letter-on {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.wand {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  font-size: 1.1em;
-  line-height: 1;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, -50%);
-  animation: wand 0.56s steps(8, end) forwards;
-  animation-delay: var(--d);
-}
-
-@keyframes wand {
-  0% {
-    left: 0;
-    opacity: 1;
-  }
-  99% {
-    left: 100%;
-    opacity: 1;
-  }
-  100% {
-    left: 100%;
-    opacity: 0;
-  }
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.focus-in {
-  animation: focus-in 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
-}
-
-/* Each unit rises out of its own line box. */
-.mask {
-  display: inline-block;
-  overflow: clip;
-  overflow-clip-margin: 0.06em;
-  vertical-align: bottom;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-
-.intro-name {
-  transform-origin: 50% 50%;
-  animation: name-settle 1.9s cubic-bezier(0.75, 0, 0.15, 1) both;
-}
-
-.intro-late {
-  animation: fade-in 0.9s ease-out both;
-  animation-delay: calc(2.1s + var(--i, 0) * 90ms);
-}
-
-.spin {
-  animation: spin 14s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .focus-in,
-  .intro-name,
-  .intro-late,
-  .pixel-in,
-  .spin,
-  .spark-in,
-  .wand {
-    animation: none;
-  }
 }
