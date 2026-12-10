@@ -25,7 +25,7 @@ const description =
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.oguzhanozenc.com"),
-  title,
+  title: { default: title, template: "%s · Oğuzhan Özenç" },
   description,
   icons: { icon: "/branding/logo.png" },
   alternates: { canonical: "/" },
