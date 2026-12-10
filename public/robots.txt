@@ -3,7 +3,7 @@ User-agent: *
 Allow: /
 
 # Host
-Host: https://oguzhanozenc.me
+Host: https://www.oguzhanozenc.com
 
 # Sitemaps
-Sitemap: https://oguzhanozenc.me/sitemap.xml
+Sitemap: https://www.oguzhanozenc.com/sitemap.xml

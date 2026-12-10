@@ -24,7 +24,7 @@ const description =
   "Brand-led websites where identity, story and motion come from one person, from the first sketch to production code.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://oguzhanozenc.me"),
+  metadataBase: new URL("https://www.oguzhanozenc.com"),
   title,
   description,
   icons: { icon: "/branding/logo.png" },
@@ -48,9 +48,9 @@ const structuredData = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Oğuzhan Özenç",
-  url: "https://oguzhanozenc.me",
+  url: "https://www.oguzhanozenc.com",
   jobTitle: "Creative Developer & Designer",
-  email: "mailto:hello@oguzhanozenc.me",
+  email: "mailto:hello@oguzhanozenc.com",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -67,7 +67,7 @@ export default function HomePage() {
           >
             Upwork
           </a>
-          <a href="mailto:hello@oguzhanozenc.me" className="text-ink hover:text-muted">
+          <a href="mailto:hello@oguzhanozenc.com" className="text-ink hover:text-muted">
             Contact
           </a>
         </nav>
